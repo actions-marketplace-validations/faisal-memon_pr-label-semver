@@ -15,6 +15,7 @@ When no prior tags exist, it treats the baseline as `v0.0.0` (or `<tag-prefix>0.
 The action runs `main.py` directly and emits:
 
 - `new-tag`: the computed next version tag
+- `major-tag`: the floating major tag for the computed version (for example, `v0`)
 - `previous-tag`: the latest version tag used as the bump source
 - `version-bump-used`: the resolved bump type actually applied
 
@@ -33,20 +34,10 @@ By default, it computes outputs only.
 
 - Only namespaced PR labels are recognized: `semver:major`, `semver:minor`, and `semver:patch`.
 - Plain `major`, `minor`, and `patch` PR labels are intentionally unsupported.
-- `ignore-labels` defaults to `dependencies`; callers can provide a comma-separated replacement or an empty value to disable ignored labels.
 
 ## Tag Writing Behavior
 
-To avoid unexpected version reuse, tag creation is optimistic and strict:
-
-1. fetch tags
-2. compute the next version from the latest semantic-version tag
-3. create the candidate tag locally
-4. push the tag to `origin`
-
-If the push reports the tag already exists, the action fails and tells callers to enable workflow concurrency with `cancel-in-progress: false`.
-
-When `write-major-tag` is enabled, the action also force-updates the floating major tag for the computed major version (for example `v1` or `v0`).
+The action computes and emits tags but does not create or push them. Callers should create the immutable version tag as part of their release step, then update the floating major tag after the version release has been created successfully.
 
 ## Maintainer Notes
 
@@ -63,4 +54,5 @@ When `write-major-tag` is enabled, the action also force-updates the floating ma
 - The workflow defaults to `patch` when no semver label is present, and fails when more than one bump label is present.
 - `.github/workflows/release_build.yaml` is the self-release workflow for this repo.
 - It intentionally uses this action itself to dogfood behavior.
+- After creating the version release, it force-updates the floating major tag from the action's `major-tag` output.
 - It should keep workflow concurrency enabled to avoid tag collisions during releases.
